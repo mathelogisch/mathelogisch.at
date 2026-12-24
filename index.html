@@ -93,7 +93,26 @@ u.addEventListener("click",function(e){if(mv){e.preventDefault();e.stopPropagati
 <section class="kanal" aria-labelledby="kanal-h">
 <h2 id="kanal-h">Einblicke in den Kanal</h2>
 <p>Hier kannst du dir die neuesten Videos vom Kanal <a href="https://www.youtube.com/@MatheLOgisch" rel="noopener">MatheLOgisch</a> ansehen.<br>Wenn du etwas Konkretes suchst, dann klicke auf <a href="/themenbereiche/">Themenbereiche</a>.</p>
-<div class="yt"><iframe src="https://www.youtube-nocookie.com/embed/videoseries?list=UUvi9twXR9VH7GePA1OnM2Jg" title="MatheLOgisch – neueste Videos zuerst" loading="lazy" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+<div class="vcar" id="vcar"><div class="vtrack" id="vtrack"><a class="vfallback" href="https://www.youtube.com/@MatheLOgisch/videos" rel="noopener">Neueste Videos auf YouTube ansehen</a></div><button class="vnav prev" type="button" id="vprev" aria-label="Zurück">&#8249;</button><button class="vnav next" type="button" id="vnext" aria-label="Weiter">&#8250;</button></div>
+<script>(function(){try{
+var K="AIzaSyDhLg0YBI1dIqrtSGisACBnrTXHNWegRuY",L="UUvi9twXR9VH7GePA1OnM2Jg";
+var tr=document.getElementById("vtrack");if(!tr)return;
+var PLAY='<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg>';
+function card(id,title){var a=document.createElement("article");a.className="vcard";
+var b=document.createElement("button");b.type="button";b.className="vthumb";b.setAttribute("aria-label","Video abspielen: "+title);
+var im=document.createElement("img");im.src="https://i.ytimg.com/vi/"+id+"/mqdefault.jpg";im.alt="";im.loading="lazy";im.width=320;im.height=180;
+var p=document.createElement("span");p.className="vplay";p.innerHTML=PLAY;b.appendChild(im);b.appendChild(p);
+b.addEventListener("click",function(){var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+id+"?autoplay=1&rel=0";f.title=title;f.allow="autoplay; encrypted-media; picture-in-picture";f.allowFullscreen=true;f.referrerPolicy="strict-origin-when-cross-origin";a.replaceChild(f,b)});
+var t=document.createElement("a");t.className="vtitle";t.href="https://www.youtube.com/watch?v="+id;t.rel="noopener";var ts=document.createElement("span");ts.textContent=title;t.appendChild(ts);
+a.appendChild(b);a.appendChild(t);return a}
+function show(items){if(!items.length)return;tr.textContent="";items.forEach(function(v){tr.appendChild(card(v.id,v.title))});
+var go=function(d){tr.scrollBy({left:d*(tr.firstChild.getBoundingClientRect().width+12),behavior:"smooth"})};
+document.getElementById("vprev").onclick=function(){go(-1)};document.getElementById("vnext").onclick=function(){go(1)}}
+fetch("https://www.googleapis.com/youtube/v3/playlistItems?part=snippet&maxResults=10&playlistId="+L+"&key="+K)
+.then(function(r){return r.ok?r.json():null}).then(function(d){
+var it=(d&&d.items||[]).map(function(x){var s=x.snippet||{};return {id:s.resourceId&&s.resourceId.videoId,title:s.title}}).filter(function(v){return v.id&&v.title&&!/^(Private|Deleted) video$/.test(v.title)});
+if(it.length)show(it);else if(window.VCAR_SAMPLE)show(window.VCAR_SAMPLE)}).catch(function(){if(window.VCAR_SAMPLE)show(window.VCAR_SAMPLE)})
+}catch(e){}})();</script>
 <div class="stats" id="stats"><div class="stat"><b id="st-videos">131</b><span>Videos</span></div><div class="stat" id="st-subs-box"><b id="st-subs">233</b><span>Abonnenten</span></div><div class="stat" id="st-views-box"><b id="st-views">20.870</b><span>Aufrufe</span></div></div>
 <script>
 (function(){try{

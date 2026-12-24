@@ -126,7 +126,23 @@ footer .tl a{color:var(--muted);margin-right:10px}
 .kanal p{margin:0 0 16px}
 .kanal .cta{margin:22px 0 0}
 .kanal .yt{position:relative;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
-.kanal iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.kanal .vcar{position:relative}
+.kanal .vtrack{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:2px 2px 6px;margin:0 -2px;-webkit-overflow-scrolling:touch}
+.kanal .vtrack::-webkit-scrollbar{display:none}
+.vcard{flex:0 0 80%;max-width:340px;min-width:0;scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 2px 8px rgba(0,0,0,.08)}
+.vthumb{position:relative;display:block;width:100%;aspect-ratio:16/9;padding:0;border:0;background:#222;cursor:pointer;overflow:hidden}
+.vthumb img{display:block;width:100%;height:100%;object-fit:cover}
+.vthumb .vplay{position:absolute;left:50%;top:50%;width:54px;height:38px;margin:-19px 0 0 -27px;border-radius:10px;background:rgba(210,20,40,.92);display:grid;place-items:center}
+.vthumb:hover .vplay,.vthumb:focus-visible .vplay{background:#e60023}
+.vcard iframe{display:block;width:100%;aspect-ratio:16/9;border:0}
+.vtitle{display:block;padding:9px 12px 11px;font-weight:600;font-size:.92rem;line-height:1.3;color:#222;text-decoration:none}
+.vtitle span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
+.vtitle:hover{color:var(--red);text-decoration:none}
+.vnav{position:absolute;top:calc(28% - 4px);width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.95);box-shadow:0 1px 6px rgba(0,0,0,.3);color:#222;font-size:22px;line-height:1;cursor:pointer;display:none;place-items:center;padding:0}
+.vnav.prev{left:6px}.vnav.next{right:6px}
+.vnav:hover{background:#fff;color:var(--red)}
+@media(hover:hover) and (min-width:700px){.vcard{flex-basis:calc((100% - 24px)/3)}.vnav{display:grid}}
+.vfallback{display:block;padding:26px 14px;text-align:center;border-radius:12px;background:#f6f4f4;font-weight:600}
 .stats{display:grid;grid-template-columns:repeat(3,1fr);background:#f6f4f4;border-radius:12px;margin:14px 0 4px;padding:10px 0}
 .stat{min-width:0;padding:2px 4px;text-align:center;border-left:1px solid #e3e3e3}
 .stat:first-child,.stat[hidden]+.stat{border-left:0}
