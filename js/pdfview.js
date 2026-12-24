@@ -15,16 +15,23 @@ function label(u) {
   return "Link öffnen";
 }
 
-async function renderPage(page, wrap) {
+var MAXPX = 14e6; // Obergrenze Pixel pro Seite (iOS-Canvas-Limit)
+async function renderPage(page, wrap, zoom) {
+  zoom = zoom || 1;
   var vp1 = page.getViewport({ scale: 1 });
   var cssW = wrap.clientWidth || 600;
-  var ratio = Math.min(window.devicePixelRatio || 1, 2);
+  var ratio = Math.min(window.devicePixelRatio || 1, 2) * zoom;
   var scale = (cssW * ratio) / vp1.width;
+  var maxScale = Math.sqrt(MAXPX / (vp1.width * vp1.height));
+  if (scale > maxScale) scale = maxScale;
   var vp = page.getViewport({ scale: scale });
   var canvas = document.createElement("canvas");
   canvas.width = Math.floor(vp.width);
   canvas.height = Math.floor(vp.height);
   await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+  var old = wrap.querySelector("canvas");
+  if (old) { wrap.replaceChild(canvas, old); wrap._scale = scale; return; }
+  wrap._scale = scale; wrap._page = page;
   wrap.insertBefore(canvas, wrap.firstChild);
   var anns = await page.getAnnotations();
   anns.forEach(function (a) {
@@ -81,3 +88,31 @@ async function run(box) {
   }
 }
 document.querySelectorAll(".pdfview[data-pdf]").forEach(run);
+
+// Beim Zoomen (Fingerzoom am Handy, Browser-Zoom) scharf nachzeichnen
+(function () {
+  var vv = window.visualViewport, timer = 0, busy = false;
+  function sharpen() {
+    if (busy) return;
+    var z = vv ? vv.scale : 1;
+    var cssZoom = Math.max(1, z);
+    var vh = window.innerHeight;
+    var pages = [].slice.call(document.querySelectorAll(".pdf-page.ready"));
+    busy = true;
+    var jobs = pages.filter(function (w) {
+      var r = w.getBoundingClientRect();
+      if (r.bottom < -vh || r.top > 2 * vh || !w._page) return false;
+      var need = (w.clientWidth * Math.min(window.devicePixelRatio || 1, 2) * cssZoom);
+      var r2 = w._scale ? (need / w._page.getViewport({ scale: 1 }).width) / w._scale : 1; return w._scale && (r2 > 1.15 || r2 < 0.6);
+    });
+    (async function () {
+      for (var i = 0; i < jobs.length; i++) {
+        try { await renderPage(jobs[i]._page, jobs[i], cssZoom); } catch (e) {}
+      }
+      busy = false;
+    })();
+  }
+  function later() { clearTimeout(timer); timer = setTimeout(sharpen, 300); }
+  if (vv) { vv.addEventListener("resize", later); }
+  window.addEventListener("resize", later);
+})();
