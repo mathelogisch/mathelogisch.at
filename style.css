@@ -128,14 +128,14 @@ footer .tl a{color:var(--muted);margin-right:10px}
 .kanal p{margin:0 0 16px}
 .kanal .cta{margin:22px 0 0}
 .kanal .yt{position:relative;aspect-ratio:16/9;background:#000;border-radius:4px;overflow:hidden}
-.sfield{margin:18px 0 8px}
+.sfield{margin:18px 0 4px}
 .sbox{position:relative;display:flex;align-items:center}
-.sbox svg{position:absolute;left:14px;width:20px;height:20px;color:#777;pointer-events:none}
-.sbox input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:13px 44px 13px 44px;border:2px solid #ddd;border-radius:999px;background:#fff;color:#222;-webkit-appearance:none;appearance:none}
+.sbox svg{position:absolute;left:14px;width:18px;height:18px;color:#777;pointer-events:none}
+.sbox input{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:8px 40px 8px 42px;border:2px solid #ddd;border-radius:999px;background:#fff;color:#222;-webkit-appearance:none;appearance:none}
 .sbox input::placeholder{color:#888}
 .sbox input:focus{outline:none;border-color:var(--red);box-shadow:0 0 0 3px rgba(210,20,40,.15)}
 .sbox input::-webkit-search-cancel-button{display:none}
-.sclear{position:absolute;right:8px;width:32px;height:32px;border:0;border-radius:50%;background:#eee;color:#444;font-size:18px;line-height:1;cursor:pointer;display:none;padding:0}
+.sclear{position:absolute;right:6px;width:26px;height:26px;border:0;border-radius:50%;background:#eee;color:#444;font-size:16px;line-height:1;cursor:pointer;display:none;padding:0}
 .sres{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
 .sres a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#222;text-decoration:none}
 .sres a:hover,.sres a:focus-visible,.sres a.on{border-color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.1)}
@@ -168,7 +168,7 @@ footer .tl a{color:var(--muted);margin-right:10px}
 .stat span{display:block;font-size:.78rem;line-height:1.2;color:#555;white-space:nowrap}
 .stat[hidden]{display:none}
 .home-h1{font-size:1.2rem;line-height:1.3;text-align:center;margin:16px 0 0;color:var(--red)}
-.quick{margin:26px 0 0}
+.quick{margin:6px 0 0}
 .quick h2{font-size:1rem;font-weight:700;margin:0 0 .5em;color:#555;letter-spacing:.02em;text-transform:none}
 .quick ul{list-style:none;margin:0 -24px;padding:2px 24px 8px;display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding-inline:24px;-webkit-overflow-scrolling:touch;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
 .quick ul::-webkit-scrollbar{display:none}
