@@ -289,7 +289,7 @@ def build_topic(slug, name):
             vt = esc(it["vtitle"]) if it["vtitle"] else ""
             vid = ('<section class="aufg-video">%s<div class="vcard solo"><button type="button" class="vthumb" data-id="%s" aria-label="Video abspielen: %s %s">'
                    '<img src="https://i.ytimg.com/vi/%s/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="vplay"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></button></div></section>'
-                   % ((('<h2>Erklärvideo</h2>' if not it["key"].startswith(("video-quiz", "info")) else "") + (('<p class="vsub">%s</p>' % vt) if vt else (('<p class="vsub">%s</p>' % esc(it["sub"])) if it["kind"] == "info" and it["sub"] else ""))), v, esc(name), label, v))
+                   % ((('<h2>Erklärvideo</h2>' if not it["key"].startswith(("video-quiz", "info")) else "") + ""), v, esc(name), label, v))
         loes = ""
         if it["lo"]:
             loes = ('<details class="loes"><summary class="btn-f">Kurzlösung anzeigen</summary><figure class="aufg aufg-lo" style="width:%d%%"><img src="%sloesung.webp" alt="Kurzlösung zu %s, %s" width="%d" height="%d" loading="lazy"></figure></details>'
@@ -357,9 +357,9 @@ def build_topic(slug, name):
                 % (qa(done[j - 1] if j > 0 else None, "Vorheriges Element", "←"), select_html(o), qa(done[j + 1] if j + 1 < len(done) else None, "Nächstes Element", "→")))
         q_ = open(qp, encoding="utf-8").read().replace("<!--QNAV-->\n", "").replace("<!--QNAV-->", "")
         full = o["label"]
-        top = ('<div class="btns back"><a class="btn-o qback" href="/themenbereiche/%s/">Zurück zu %s</a></div>\n'
+        top = ('<div class="btns back"><a class="btn-o qback" href="/themenbereiche/%s/">Zurück zur Übersicht</a></div>\n'
                '<nav class="crumbs" aria-label="Brotkrumen"><a href="/themenbereiche/">Themenbereiche</a> › <a href="/themenbereiche/%s/">%s</a> › %s</nav>\n'
-               % (slug, esc(name), slug, esc(name), esc(full))) + qnav + '<h1 class="aufg-h1">%s: %s</h1>\n' % (esc(name), esc(full))
+               % (slug, slug, esc(name), esc(full))) + qnav + '<h1 class="aufg-h1">%s: %s</h1>\n' % (esc(name), esc(full))
         q2 = re.sub(r'<div class="btns back">.*?</script>\n<div class="quizpage">\s*<h1>.*?</h1>\n', lambda m: top + '<div class="quizpage" style="text-align:left;max-width:none">\n', q_, count=1, flags=re.S)
         if q2 == q_:
             q2 = q_.replace("<h1>", qnav + "<h1>", 1)
