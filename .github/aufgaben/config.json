@@ -1,0 +1,16 @@
+{
+ "topics": {
+  "mathe-basics": "Mathe-Basics",
+  "lineare-funktionen": "Lineare Funktionen",
+  "lineare-gleichungssysteme": "Lineare Gleichungssysteme",
+  "lineare-ungleichungen-und-optimierung": "Lineare Ungleichungen und Optimierung",
+  "quadratische-funktionen": "Quadratische Funktionen",
+  "trigonometrie": "Trigonometrie",
+  "finanzmathematik": "Finanzmathematik",
+  "beschreibende-statistik": "Beschreibende Statistik",
+  "differentialrechnung": "Differentialrechnung",
+  "bewegungsaufgaben": "Bewegungsaufgaben",
+  "kosten-und-preistheorie": "Kosten- und Preistheorie",
+  "wahrscheinlichkeitsrechnung": "Wahrscheinlichkeitsrechnung"
+ }
+}
