@@ -56,6 +56,46 @@ async function renderPage(page, wrap, zoom) {
   });
 }
 
+function nrm(s) { return s.toLowerCase().replace(/ä/g, "a").replace(/ö/g, "o").replace(/ü/g, "u").replace(/ß/g, "s"); }
+async function jumpToHit(doc, host) {
+  var m = /^#seite-(\d+)$/.exec(location.hash);
+  if (!m) return;
+  var n = Number(m[1]), wrap = host.querySelector('[data-n="' + n + '"]');
+  if (!wrap) return;
+  var hdr = document.querySelector("header");
+  var off = (hdr ? hdr.getBoundingClientRect().height : 0) + 12;
+  var go = function () { window.scrollTo({ top: wrap.getBoundingClientRect().top + window.pageYOffset - off, behavior: "auto" }); };
+  go(); setTimeout(go, 250); setTimeout(go, 800);
+  wrap.classList.add("hit");
+  var qs = new URLSearchParams(location.search).get("s");
+  if (!qs) return;
+  var base = nrm(qs).split(/\s+/).filter(Boolean), terms = [];
+  base.forEach(function (t) { terms.push(t); var u = t.replace(/ae/g, "a").replace(/oe/g, "o").replace(/ue/g, "u"); if (u !== t) terms.push(u); });
+  try {
+    var page = await doc.getPage(n);
+    var tc = await page.getTextContent();
+    var v = page.view, vw = v[2] - v[0], vh = v[3] - v[1];
+    tc.items.forEach(function (it) {
+      if (!it.str) return;
+      var s = nrm(it.str);
+      terms.forEach(function (t) {
+        var i = -1;
+        while ((i = s.indexOf(t, i + 1)) > -1) {
+          var cw = it.width / s.length;
+          var x = it.transform[4] + i * cw, w = t.length * cw, h = it.height || Math.abs(it.transform[3]) || 10;
+          var el = document.createElement("span");
+          el.className = "hl";
+          el.style.left = ((x - v[0]) / vw * 100) + "%";
+          el.style.top = ((v[3] - it.transform[5] - h * 0.95) / vh * 100) + "%";
+          el.style.width = (w / vw * 100) + "%";
+          el.style.height = (h * 1.15 / vh * 100) + "%";
+          wrap.appendChild(el);
+        }
+      });
+    });
+  } catch (e) {}
+}
+
 async function run(box) {
   var host = box.querySelector(".pdf-pages");
   try {
@@ -80,9 +120,11 @@ async function run(box) {
       wrap.dataset.n = i;
       wrap.style.aspectRatio = vp.width + " / " + vp.height;
       host.appendChild(wrap);
+      wrap.id = "seite-" + i;
       if (io) io.observe(wrap);
       else renderPage(page, wrap);
     }
+    jumpToHit(doc, host);
   } catch (err) {
     host.innerHTML = '<p class="pdf-error">Das Arbeitsblatt konnte nicht angezeigt werden. <a href="' + box.dataset.pdf + '">PDF öffnen</a></p>';
   }

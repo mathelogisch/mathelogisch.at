@@ -107,6 +107,8 @@ footer .tl a{color:var(--muted);margin-right:10px}
 .pdf-page img{display:block;width:100%;height:auto}
 .pdf-page canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pdf-loading,.pdf-error{margin:0;padding:40px 16px;text-align:center;color:var(--muted);background:#fff}
+.pdf-page.hit{outline:3px solid var(--pill);outline-offset:-3px}
+.pdf-page .hl{position:absolute;background:rgba(255,214,0,.4);border-radius:3px;mix-blend-mode:multiply;pointer-events:none}
 .pdf-page a.hot{position:absolute;display:block;border-radius:8px}
 .pdf-page a.hot:hover,.pdf-page a.hot:focus-visible{outline:3px solid var(--pill);outline-offset:-1px;text-decoration:none}
 .crumbs.end{margin:30px 0 0}
@@ -138,6 +140,7 @@ footer .tl a{color:var(--muted);margin-right:10px}
 .sres a{display:block;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#222;text-decoration:none}
 .sres a:hover,.sres a:focus-visible,.sres a.on{border-color:var(--red);box-shadow:0 2px 8px rgba(0,0,0,.1)}
 .sres b{display:block;color:var(--red);font-size:1.02rem}
+.sres em{font-style:normal;font-weight:600;color:#333}
 .sres small{display:block;margin-top:2px;font-size:.85rem;line-height:1.35;color:#555}
 .sres mark{background:#ffe9a8;color:inherit;border-radius:2px;padding:0 1px}
 .sres .snone{padding:6px 4px;color:#555}
