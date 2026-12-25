@@ -64,7 +64,8 @@ async function jumpToHit(doc, host) {
   if (!wrap) return;
   var hdr = document.querySelector("header");
   var off = (hdr ? hdr.getBoundingClientRect().height : 0) + 12;
-  var go = function () { window.scrollTo({ top: wrap.getBoundingClientRect().top + window.pageYOffset - off, behavior: "auto" }); };
+  var target = wrap, extra = 0;
+  var go = function () { window.scrollTo({ top: target.getBoundingClientRect().top + window.pageYOffset - off - extra, behavior: "auto" }); };
   go(); setTimeout(go, 250); setTimeout(go, 800);
   wrap.classList.add("hit");
   var qs = new URLSearchParams(location.search).get("s");
@@ -93,6 +94,8 @@ async function jumpToHit(doc, host) {
         }
       });
     });
+    var first = wrap.querySelector(".hl");
+    if (first) { target = first; extra = Math.round(window.innerHeight * 0.25); go(); }
   } catch (e) {}
 }
 
