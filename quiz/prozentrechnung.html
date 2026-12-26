@@ -92,6 +92,11 @@
   /* Formeln nie umbrechen: jede Formel ist ein unteilbarer Block */
   .m { display: inline-block; white-space: nowrap; }
   .m .katex, .m .katex-html { white-space: nowrap; }
+  .progress { flex-wrap: wrap; column-gap: 12px; }
+  #scoreLive { white-space: nowrap; margin-left: auto; }
+  .m.wrap { display: inline; white-space: normal; }
+  .m.wrap .katex, .m.wrap .katex-html { display: inline; white-space: normal; }
+  .m.wrap .katex .base { display: inline; }
   .m .katex { font-size: 1.05em; }
 </style>
 </head>
@@ -3475,6 +3480,19 @@
 
   /* geschütztes Leerzeichen zwischen Zahl und Einheit, damit sie nicht getrennt werden */
   function nb(s) { return s.replace(/ (%|€|kg)/g, "\u00a0$1"); }
+
+  /* Zu lange Formeln: erst etwas kleiner, dann an Operatoren umbrechen */
+  function fitMath(node) {
+    if (!node || !node.clientWidth) return;
+    var ms = node.querySelectorAll(".m");
+    for (var i = 0; i < ms.length; i++) {
+      if (node.scrollWidth <= node.clientWidth + 1) break;
+      ms[i].style.fontSize = ".88em";
+      if (node.scrollWidth > node.clientWidth + 1) { ms[i].style.fontSize = ""; ms[i].classList.add("wrap"); }
+    }
+  }
+  var _setMath = setMath;
+  setMath = function (node, str) { _setMath(node, str); fitMath(node); };
 
   /* ===== Zufällige Auswahl: pro Durchgang ROUND_SIZE Fragen, Antworten gemischt ===== */
   var QUESTIONS = [];      /* die Fragen des aktuellen Durchgangs */

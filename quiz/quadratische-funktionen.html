@@ -82,6 +82,11 @@
   .m { display: inline-block; white-space: nowrap; }
   .m .katex, .m .katex-html { white-space: nowrap; }
   .nw { white-space: nowrap; }
+  .progress { flex-wrap: wrap; column-gap: 12px; }
+  #scoreLive { white-space: nowrap; margin-left: auto; }
+  .m.wrap { display: inline; white-space: normal; }
+  .m.wrap .katex, .m.wrap .katex-html { display: inline; white-space: normal; }
+  .m.wrap .katex .base { display: inline; }
   h2 { font-weight: 500; margin: 0 0 4px; }
   .score { font-size: 2.4rem; font-weight: 500; color: var(--accent-dark); margin: 0 0 8px; }
   table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .92rem; }
@@ -363,6 +368,19 @@
     svg.appendChild(g);
     return svg;
   }
+
+  /* Zu lange Formeln: erst etwas kleiner, dann an Operatoren umbrechen */
+  function fitMath(node) {
+    if (!node || !node.clientWidth) return;
+    var ms = node.querySelectorAll(".m");
+    for (var i = 0; i < ms.length; i++) {
+      if (node.scrollWidth <= node.clientWidth + 1) break;
+      ms[i].style.fontSize = ".88em";
+      if (node.scrollWidth > node.clientWidth + 1) { ms[i].style.fontSize = ""; ms[i].classList.add("wrap"); }
+    }
+  }
+  var _setMath = setMath;
+  setMath = function (node, str) { _setMath(node, str); fitMath(node); };
 
   /* ===== Zufällige Auswahl: pro Versuch 5 Fragen, Antworten gemischt ===== */
   var ROUND_SIZE = 5;
