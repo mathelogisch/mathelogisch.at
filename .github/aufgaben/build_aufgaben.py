@@ -14,7 +14,7 @@ from PIL import Image, ImageDraw
 
 DPI = 200
 S = DPI / 72.0
-XMIN, XMAX = 28, 567          # Seitenbreite des Ausschnitts in pt
+XMIN, XMAX = 28, 428          # Seitenbreite des Ausschnitts in pt: knapp links von QR-Code bzw. Erklärvideo-Button
 BASE = "https://www.mathelogisch.at"
 root = os.path.abspath(sys.argv[1])
 cfgdir = os.path.join(root, ".github", "aufgaben")
@@ -91,6 +91,11 @@ def parse(path):
                 tt = nfkc(l["text"]).strip()
                 if sz >= 17 and float(l["top"]) > 80 and not re.match(r"^Aufgabe\s+\d+", tt) and len(tt) > 2:
                     secheads.append(float(l["top"]))
+            # Kopfzeile der Seite (Logo + Trennlinie ganz oben) gehört zu keiner Aufgabe
+            hdr = 0.0
+            for sh in list(p.lines) + list(p.rects):
+                if float(sh["top"]) < 62 and float(sh["x1"]) - float(sh["x0"]) > 400 and float(sh["bottom"]) - float(sh["top"]) < 3:
+                    hdr = max(hdr, float(sh["bottom"]) + 2)
             vids, qrs = [], {}
             for a in sorted(annots, key=lambda a: (a["top"], a["x0"])):
                 vid = ytid(a.get("uri"))
@@ -122,7 +127,7 @@ def parse(path):
                     near = [float(l["top"]) for l in lines if l["x0"] < 70 and vt - 32 <= l["top"] <= vt + 2]
                     starts.append(((min(near) - 5) if near else (vt - 8), None, ""))
             for i, (vt, vb, vx0, vx1, vid) in enumerate(vids):
-                y0 = max(starts[i][0], 20.0)
+                y0 = max(starts[i][0], 20.0, hdr)
                 y1 = (starts[i + 1][0] - 4) if i + 1 < len(vids) else stop
                 for q in quiztops:        # Quiz-Bereich gehört nicht zum Element
                     if y0 + 30 < q < y1:
@@ -148,7 +153,7 @@ def parse(path):
                 lead = [l for l in lines if 66 <= l["top"] < hl - 8 and l["bottom"] < stop]
                 prev = [it for it in items if "segs" in it and it["segs"][0][0] < pi]
                 if lead and prev:
-                    prev[-1]["segs"].append((pi, 20.0, hl - 4))
+                    prev[-1]["segs"].append((pi, max(20.0, hdr), hl - 4))
             for qt, qp in qboxes:
                 if not any(it.get("quizpath") == qp for it in items):
                     items.append({"quizpath": qp, "page": pi, "top": qt})
