@@ -166,7 +166,8 @@ html[data-view=wahl] .actions{display:none}
 .zoomov img{display:block;width:100%;max-width:none;height:auto;margin:0;background:#fff}
 .zoomov button{position:fixed;top:8px;right:10px;z-index:100001;font:600 1rem/1 inherit;padding:10px 16px;border:0;border-radius:999px;background:#fff;color:#222;cursor:pointer}
 @media(max-width:600px){.aufg{margin-left:-12px;margin-right:-12px}.aufg img{border-radius:8px}}
-.aufg-lo{max-width:100%}@media(max-width:600px){.aufg.aufg-lo{margin-left:0;margin-right:0}}
+.aufg-lo{max-width:100%}
+.endbox{margin:30px 0 6px;text-align:center}.endbox .btns2{margin-top:12px}@media(max-width:600px){.aufg.aufg-lo{margin-left:0;margin-right:0}}
 .modechoose{margin:22px 0 0}
 .modechoose h2{font-size:1.25rem;margin:0 0 10px}
 .modegrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}

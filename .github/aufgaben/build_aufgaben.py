@@ -20,6 +20,26 @@ root = os.path.abspath(sys.argv[1])
 cfgdir = os.path.join(root, ".github", "aufgaben")
 cfg = json.load(open(os.path.join(cfgdir, "config.json"), encoding="utf-8"))
 tpl = open(os.path.join(cfgdir, "aufgabe-template.html"), encoding="utf-8").read()
+TSLUGS = list(cfg["topics"])
+
+
+def maxw(px):
+    # Schrift im Bild höchstens so groß wie die größte Überschrift (1.7rem); 10 pt bei 200 dpi = 27.8 px
+    return "calc(1.7rem*%.3f)" % (px / 27.8)
+
+
+def endbox(slug, name):
+    k = TSLUGS.index(slug) if slug in TSLUGS else -1
+    btns = ""
+    if 0 <= k + 1 < len(TSLUGS):
+        nx = TSLUGS[k + 1]
+        btns += '<a class="btn-f" href="/themenbereiche/%s/">Zum nächsten Thema</a>' % nx
+        btns += '<a class="btn-o" href="/themenbereiche/">Zur Übersicht</a>'
+    else:
+        btns = '<a class="btn-f" style="grid-column:1/-1" href="/themenbereiche/">Zur Übersicht</a>'
+    return '<div class="endbox"><div class="btns2">%s</div></div>\n' % btns
+
+
 TODAY = datetime.date.today().isoformat()
 
 
@@ -292,8 +312,8 @@ def build_topic(slug, name):
                    % ((('<h2>Erklärvideo</h2>' if not it["key"].startswith(("video-quiz", "info")) else "") + ""), v, esc(name), label, v))
         loes = ""
         if it["lo"]:
-            loes = ('<details class="loes"><summary class="btn-f">Kurzlösung anzeigen</summary><figure class="aufg aufg-lo" style="width:%d%%"><img src="%sloesung.webp" alt="Kurzlösung zu %s, %s" width="%d" height="%d" loading="lazy"></figure></details>'
-                    % (max(30, min(100, round(100.0 * it["lo"][0] / (it["size"][0] if it.get("size") else refw)))), path, label, esc(name), it["lo"][0], it["lo"][1]))
+            loes = ('<details class="loes"><summary class="btn-f">Kurzlösung anzeigen</summary><figure class="aufg aufg-lo" style="width:%d%%;max-width:%s"><img src="%sloesung.webp" alt="Kurzlösung zu %s, %s" width="%d" height="%d" loading="lazy"></figure></details>'
+                    % (max(30, min(100, round(100.0 * it["lo"][0] / (it["size"][0] if it.get("size") else refw)))), maxw(it["lo"][0]), path, label, esc(name), it["lo"][0], it["lo"][1]))
         quizbox = ""
         if qbtn and k == last_aufg:
             quizbox = '<div class="aufg-quiz"><p>Alle Aufgaben geschafft? Teste dein Wissen im Quiz.</p><p>%s</p></div>' % qbtn
@@ -313,10 +333,10 @@ def build_topic(slug, name):
         rep = {"@@TITLE@@": esc(title), "@@DESC@@": esc(desc), "@@SLUG@@": slug, "@@KEY@@": it["key"], "@@LABEL@@": esc(shown),
                "@@TOPIC@@": esc(name), "@@LD@@": ldh, "@@SELECT@@": select_html(it),
                "@@FIG@@": ("" if it["key"].startswith(("video-quiz", "info")) else
-                           '<figure class="aufg"><img src="%saufgabe.webp" width="%d" height="%d" alt="%s"></figure>\n<p class="aufg-zoomhint">Zum Vergrößern auf die Aufgabe tippen.</p>\n' % (path, it["size"][0], it["size"][1], esc(alt))),
+                           '<figure class="aufg" style="max-width:%s"><img src="%saufgabe.webp" width="%d" height="%d" alt="%s"></figure>\n<p class="aufg-zoomhint">Zum Vergrößern auf die Aufgabe tippen.</p>\n' % (maxw(it["size"][0]), path, it["size"][0], it["size"][1], esc(alt))),
                "@@IMG@@": path + "aufgabe.webp", "@@IW@@": str(it["size"][0]), "@@IH@@": str(it["size"][1]),
                "@@ALT@@": esc(alt), "@@VIDEO@@": vid, "@@LOES@@": loes, "@@QUIZ@@": quizbox, "@@PREV@@": prev_a, "@@NEXT@@": next_a,
-               "@@MAILSUBJ@@": quote("Fehler in %s, %s" % (name, label)), "@@WUNSCHSUBJ@@": quote("Wunsch für neue Aufgaben: " + name), "@@SRTEXT@@": esc(short(it["text"], 600))}
+               "@@MAILSUBJ@@": quote("Fehler in %s, %s" % (name, label)), "@@WUNSCHSUBJ@@": quote("Wunsch für neue Aufgaben: " + name), "@@SRTEXT@@": esc(short(it["text"], 600)), "@@ENDBOX@@": (endbox(slug, name) if k == len(done) - 1 else "")}
         page = tpl
         for a_, b_ in rep.items():
             page = page.replace(a_, b_)
@@ -364,6 +384,14 @@ def build_topic(slug, name):
         if q2 == q_:
             q2 = q_.replace("<h1>", qnav + "<h1>", 1)
         q_ = q2
+        botnav = qnav.replace("aufg-nav top", "aufg-nav")
+        if j == len(done) - 1:
+            botnav += endbox(slug, name)
+        q_ = q_.replace('<div class="sharerow">', botnav + '<div class="sharerow">', 1)
+        fb = re.search(r'<div class="fehler">.*?</div></div>\n', tpl, re.S)
+        if fb and "class=\"fehler\"" not in q_:
+            fbh = fb.group(0).replace("@@MAILSUBJ@@", quote("Fehler im Quiz: %s, %s" % (name, full))).replace("@@WUNSCHSUBJ@@", quote("Wunsch für neue Aufgaben: " + name))
+            q_ = q_.replace("</div></main>", fbh + "</div></main>", 1)
         open(qp, "w", encoding="utf-8").write(q_)
     sp = os.path.join(root, "sitemap.xml")
     if os.path.exists(sp):
