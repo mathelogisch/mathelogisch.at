@@ -376,8 +376,8 @@ def build_topic(slug, name):
         for it in done:
             if it["kind"] == "quiz":
                 continue
-            idx.append({"t": "%s: %s" % (name, it["label"]), "u": "/themenbereiche/%s/%s/" % (slug, it["key"]), "s": [],
-                        "x": "%s %s Erklärvideo %s %s" % (it["label"], name, it["vtitle"] or "", it["text"]), "p": []})
+            idx.append({"t": "%s: %s" % (name, it["label"]), "u": "/themenbereiche/%s/%s/" % (slug, it["key"]), "s": [], "i": 1,
+                        "x": ("%s %s" % (it["sub"] or "", it["text"])).strip(), "p": []})
         json.dump(idx, open(ip, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     print("%s: %d Seiten (%d Aufgaben, %d Info), Quiz: %s" % (slug, len(done), sum(1 for x in done if x["kind"] == "aufgabe"), k_info, ", ".join(quiz) or "-"))
     return done
