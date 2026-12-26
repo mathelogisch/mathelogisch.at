@@ -48,7 +48,8 @@
 </div></header>
 <main><div class="wrap">
 <h1>Seite nicht gefunden</h1>
-<p>Diese Seite gibt es leider nicht. Hier geht es zur <a href="/">Startseite</a> oder zu den <a href="/themenbereiche/">Themenbereichen</a>.</p>
+<p id="nf">Diese Seite gibt es leider nicht. Hier geht es zur <a href="/">Startseite</a> oder zu den <a href="/themenbereiche/">Themenbereichen</a>.</p>
+<script>(function(){var m=location.pathname.match(/^\/themenbereiche\/([a-z0-9-]+)\/[^\/]+/);if(!m||/^quiz-/.test(m[1]))return;var p=document.getElementById("nf"),a=document.createElement("a"),b=document.createElement("a");a.setAttribute("href","/themenbereiche/"+m[1]+"/");a.textContent="Themenseite";b.setAttribute("href","/themenbereiche/");b.textContent="Themenbereichen";p.textContent="Diese Aufgabe gibt es nicht mehr oder sie wurde im Arbeitsblatt geändert. Hier geht es zur ";p.appendChild(a);p.appendChild(document.createTextNode(" oder zu den "));p.appendChild(b);p.appendChild(document.createTextNode("."))})();</script>
 </div></main>
 <footer><div class="wrap">
 <div>© 2026 MatheLOgisch <a href="https://www.instagram.com/mathelogisch.at" rel="noopener">Instagram</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></div>

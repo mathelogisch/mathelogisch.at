@@ -233,12 +233,13 @@ def build_topic(slug, name):
                              "path": t["quizpath"], "n": None, "size": None, "lo": None, "video": None, "vtitle": None, "text": ""})
                 continue
             sub = t.get("sub") or ""
+            is_vq = False
             if t["n"] is not None:
                 if t["n"] in seen_n:
                     continue
                 seen_n.add(t["n"]); kind, label, key = "aufgabe", "Aufgabe %d" % t["n"], "aufgabe-%d" % t["n"]
             elif re.search(r"video-?quiz|quiz zum thema", t["text"], re.I):
-                k_vq += 1; kind, label, key = "info", "Video-Quiz %d" % k_vq, "video-quiz-%d" % k_vq
+                k_vq += 1; is_vq = True; kind, label, key = "info", "Video-Quiz %d" % k_vq, "video-quiz-%d" % k_vq
                 m = re.search(r"Thema:?\s*(.*?)\s*(?:mit\s+\d+\s+Fragen.*)?$", t["text"], re.I)
                 sub = m.group(1).strip() if m and m.group(1) else ""
                 label = "Video-Quiz (%s)" % sub if sub else "Video-Quiz"; sub = ""
@@ -253,9 +254,10 @@ def build_topic(slug, name):
             im = crop_task(t, pw)
             if im is None:
                 continue
+            old_key, key = key, "v-" + t["video"]
             d = os.path.join(root, "themenbereiche", slug, key)
             os.makedirs(d, exist_ok=True)
-            if not key.startswith("video-quiz"):
+            if not is_vq:
                 im.save(os.path.join(d, "aufgabe.webp"), "WEBP", quality=86, method=6)
             lo = None
             if kind == "aufgabe" and t["video"] in sol_by_vid:
@@ -263,7 +265,7 @@ def build_topic(slug, name):
                 if lim is not None:
                     lim.save(os.path.join(d, "loesung.webp"), "WEBP", quality=86, method=6)
                     lo = lim.size
-            done.append({"kind": kind, "label": label, "sub": sub, "key": key, "n": t["n"], "size": im.size, "lo": lo, "video": t["video"],
+            done.append({"kind": kind, "label": label, "sub": sub, "key": key, "n": t["n"], "size": im.size, "lo": lo, "vq": is_vq, "old": old_key, "video": t["video"],
                          "vtitle": oembed_title(t["video"]), "text": clean_for_text(t["text"])})
     last_aufg = max([i for i, x in enumerate(done) if x["kind"] == "aufgabe"], default=-1)
     qbtn = ""
@@ -272,7 +274,7 @@ def build_topic(slug, name):
     def opt_label(o):
         if o["kind"] == "aufgabe":
             return o["label"]
-        if o["key"].startswith("video-quiz") and o["sub"]:
+        if o.get("vq") and o["sub"]:
             return "Video-Quiz (%s)" % o["sub"]
         return o["label"]
     def select_html(cur):
@@ -295,7 +297,7 @@ def build_topic(slug, name):
             tail = " Mit Erklärvideo."
         lead = it["vtitle"] if (it["kind"] == "info" and it["vtitle"]) else core
         desc = "%s zu %s%s%s" % (label, name, (": " + (lead if lead.endswith("…") else lead.rstrip(".") + ".")) if lead else ".", tail)
-        if it["key"].startswith("video-quiz"):
+        if it.get("vq"):
             desc = "Erklärvideo zum %s aus dem Arbeitsblatt %s von MatheLOgisch." % (label, name)
         alt = "%s, %s: %s" % (label, name, short(it["text"], 300))
         def arrow(j, word, sym):
@@ -309,7 +311,7 @@ def build_topic(slug, name):
             vt = esc(it["vtitle"]) if it["vtitle"] else ""
             vid = ('<section class="aufg-video">%s<div class="vcard solo"><button type="button" class="vthumb" data-id="%s" aria-label="Video abspielen: %s %s">'
                    '<img src="https://i.ytimg.com/vi/%s/hqdefault.jpg" alt="" width="480" height="360" loading="lazy"><span class="vplay"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z" fill="#fff"/></svg></span></button></div></section>'
-                   % ((('<h2>Erklärvideo</h2>' if not it["key"].startswith(("video-quiz", "info")) else "") + ""), v, esc(name), label, v))
+                   % ((('<h2>Erklärvideo</h2>' if not it["kind"] == "info" else "") + ""), v, esc(name), label, v))
         loes = ""
         if it["lo"]:
             loes = ('<details class="loes"><summary class="btn-f">Kurzlösung anzeigen</summary><figure class="aufg aufg-lo" style="width:%d%%;max-width:%s"><img src="%sloesung.webp" alt="Kurzlösung zu %s, %s" width="%d" height="%d" loading="lazy"></figure></details>'
@@ -332,7 +334,7 @@ def build_topic(slug, name):
         ldh = "".join('<script type="application/ld+json">' + json.dumps(x, ensure_ascii=False) + "</script>\n" for x in ld)
         rep = {"@@TITLE@@": esc(title), "@@DESC@@": esc(desc), "@@SLUG@@": slug, "@@KEY@@": it["key"], "@@LABEL@@": esc(shown),
                "@@TOPIC@@": esc(name), "@@LD@@": ldh, "@@SELECT@@": select_html(it),
-               "@@FIG@@": ("" if it["key"].startswith(("video-quiz", "info")) else
+               "@@FIG@@": ("" if it["kind"] == "info" else
                            '<figure class="aufg" style="max-width:%s"><img src="%saufgabe.webp" width="%d" height="%d" alt="%s"></figure>\n<p class="aufg-zoomhint">Zum Vergrößern auf die Aufgabe tippen.</p>\n' % (maxw(it["size"][0]), path, it["size"][0], it["size"][1], esc(alt))),
                "@@IMG@@": path + "aufgabe.webp", "@@IW@@": str(it["size"][0]), "@@IH@@": str(it["size"][1]),
                "@@ALT@@": esc(alt), "@@VIDEO@@": vid, "@@LOES@@": loes, "@@QUIZ@@": quizbox, "@@PREV@@": prev_a, "@@NEXT@@": next_a,
@@ -346,7 +348,7 @@ def build_topic(slug, name):
     if os.path.exists(tp) and done:
         s_ = open(tp, encoding="utf-8").read()
         def chips(sel):
-            return "".join('<li><a%s href="%s" aria-label="%s">%s</a></li>' % (' class="qchip"' if it["kind"] == "quiz" else "", href_of(it), it["label"], (str(it["n"]) if it["kind"] == "aufgabe" else ("Video-Quiz (%s)" % it["sub"] if it["key"].startswith("video-quiz") and it["sub"] else it["label"]))) for it in sel)
+            return "".join('<li><a%s href="%s" aria-label="%s">%s</a></li>' % (' class="qchip"' if it["kind"] == "quiz" else "", href_of(it), it["label"], (str(it["n"]) if it["kind"] == "aufgabe" else ("Video-Quiz (%s)" % it["sub"] if it.get("vq") and it["sub"] else it["label"]))) for it in sel)
         block = '<section class="aufgliste"><h2>Einzeln durcharbeiten</h2><p>Alles in der Reihenfolge des Arbeitsblatts. Jeder Eintrag hat eine eigene Seite.</p><ul class="aufgrid">%s</ul>' % chips(done)
         block += '<p class="modeswitch"><button type="button" class="btn-o" data-mode="wahl">Andere Ansicht wählen</button></p></section>'
         block = block.replace('<section class="aufgliste">', '<section class="aufgliste" id="einzeln" hidden>', 1)
@@ -407,6 +409,16 @@ def build_topic(slug, name):
             idx.append({"t": "%s: %s" % (name, it["label"]), "u": "/themenbereiche/%s/%s/" % (slug, it["key"]), "s": [], "i": 1,
                         "x": ("%s %s" % (it["sub"] or "", it["text"])).strip(), "p": []})
         json.dump(idx, open(ip, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
+    for o_ in done:
+        if o_["kind"] == "quiz" or not o_.get("old") or o_["old"] == o_["key"]:
+            continue
+        dd = os.path.join(root, "themenbereiche", slug, o_["old"])
+        os.makedirs(dd, exist_ok=True)
+        tgt = "/themenbereiche/%s/%s/" % (slug, o_["key"])
+        open(os.path.join(dd, "index.html"), "w", encoding="utf-8").write(
+            '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Weiterleitung | MatheLOgisch</title>'
+            '<meta http-equiv="refresh" content="0;url=%s"><meta name="robots" content="noindex"><link rel="canonical" href="%s%s">'
+            '<script>location.replace("%s")</script></head><body><p><a href="%s">Weiter zur Seite</a></p></body></html>\n' % (tgt, BASE, tgt, tgt, tgt))
     print("%s: %d Seiten (%d Aufgaben, %d Info), Quiz: %s" % (slug, len(done), sum(1 for x in done if x["kind"] == "aufgabe"), k_info, ", ".join(quiz) or "-"))
     return done
 
