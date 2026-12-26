@@ -81,6 +81,16 @@ def parse(path):
                         qrawtops.append(float(a["top"]))
                 if u.rstrip("/") == "http://www.mathelogisch.at" and a["top"] > 700:
                     stop = min(stop, float(a["top"]) - 3)
+            # Zwischenüberschriften des Arbeitsblatts (große Schrift, z. B. „Normalverteilung“) gehören zu keiner Aufgabe
+            secheads = []
+            for l in lines:
+                try:
+                    sz = max(c["size"] for c in l["chars"])
+                except Exception:
+                    continue
+                tt = nfkc(l["text"]).strip()
+                if sz >= 17 and float(l["top"]) > 80 and not re.match(r"^Aufgabe\s+\d+", tt) and len(tt) > 2:
+                    secheads.append(float(l["top"]))
             vids, qrs = [], {}
             for a in sorted(annots, key=lambda a: (a["top"], a["x0"])):
                 vid = ytid(a.get("uri"))
@@ -118,6 +128,9 @@ def parse(path):
                     if y0 + 30 < q < y1:
                         y1 = q - 4
                 y1 = min(y1, stop)
+                for hq in secheads:
+                    if y0 + 30 < hq < y1:
+                        y1 = hq - 4
                 if y1 - y0 < 30:
                     continue
                 try:
@@ -126,15 +139,16 @@ def parse(path):
                 except Exception:
                     txt = []
                 txt = [x for x in txt if not re.match(r"^Aufgabe\s+\d+\b", x) and len(x) > 2]
-                items.append({"video": vid, "n": starts[i][1], "sub": starts[i][2], "segs": [(pi, y0, y1)], "qr": [(pi, r[2], r[0], r[3], r[1]) for r in qrs.get((vid, vt), []) if r[2] >= 300],
+                items.append({"video": vid, "n": starts[i][1], "sub": starts[i][2], "segs": [(pi, y0, y1)], "qr": [(pi, r[2], r[0], r[3], r[1]) for rr in qrs.values() for r in rr if r[2] >= 300],
                               "text": " ".join(txt), "lines": txt})
             # Fortsetzung des vorigen Elements (Inhalt über dem ersten Element der Seite)
             if vids and items and pi > 0:
                 first = max(starts[0][0], 20.0)
-                lead = [l for l in lines if 66 <= l["top"] < first - 8 and l["bottom"] < stop]
+                hl = min([h for h in secheads if h < first] + [first])
+                lead = [l for l in lines if 66 <= l["top"] < hl - 8 and l["bottom"] < stop]
                 prev = [it for it in items if "segs" in it and it["segs"][0][0] < pi]
                 if lead and prev:
-                    prev[-1]["segs"].append((pi, 20.0, first - 4))
+                    prev[-1]["segs"].append((pi, 20.0, hl - 4))
             for qt, qp in qboxes:
                 if not any(it.get("quizpath") == qp for it in items):
                     items.append({"quizpath": qp, "page": pi, "top": qt})
@@ -172,9 +186,8 @@ def crop_task(t, pages):
         return None
     top = max(bb[1] - int(5 * S), 0)
     bot = min(bb[3] + int(6 * S), img.height)
-    left = max(bb[0] - int(8 * S), 0)
-    right = min(bb[2] + int(8 * S), img.width)
-    return img.crop((left, top, right, bot))
+    # volle, feste Seitenbreite: alle Aufgaben erscheinen im gleichen Maßstab
+    return img.crop((0, top, img.width, bot))
 
 
 def esc(s):
