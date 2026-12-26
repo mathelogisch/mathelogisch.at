@@ -182,6 +182,7 @@ html[data-view=wahl] .actions{display:none}
 .modeswitch button:hover{filter:brightness(.94)}
 .aufgliste h2{margin-top:26px}
 .aufg-h1{margin-bottom:.4em;font-size:clamp(1.3rem,5.2vw,1.7rem);line-height:1.25}
+@media(max-width:760px){.aufg-h1{min-height:2.5em}nav.crumbs[aria-label=Brotkrumen]{min-height:calc(2*1.6em)}}
 .crumbs{font-size:.9rem;color:#666;margin:10px 0 0}
 .crumbs a{color:#666}
 .aufg-video h2{font-size:1.15rem;margin:22px 0 8px}

@@ -379,9 +379,9 @@ def build_topic(slug, name):
                 % (qa(done[j - 1] if j > 0 else None, "Vorheriges Element", "←"), select_html(o), qa(done[j + 1] if j + 1 < len(done) else None, "Nächstes Element", "→")))
         q_ = open(qp, encoding="utf-8").read().replace("<!--QNAV-->\n", "").replace("<!--QNAV-->", "")
         full = o["label"]
-        top = ('<div class="btns back"><a class="btn-o qback" href="/themenbereiche/%s/">Zurück zur Übersicht</a></div>\n'
-               '<nav class="crumbs" aria-label="Brotkrumen"><a href="/themenbereiche/">Themenbereiche</a> › <a href="/themenbereiche/%s/">%s</a> › %s</nav>\n'
-               % (slug, slug, esc(name), esc(full))) + qnav + '<h1 class="aufg-h1">%s: %s</h1>\n' % (esc(name), esc(full))
+        top = ('<nav class="crumbs" aria-label="Brotkrumen"><a href="/themenbereiche/">Themenbereiche</a> › <a href="/themenbereiche/%s/">%s</a> › %s</nav>\n'
+               '<div class="btns back"><a class="btn-o qback" href="/themenbereiche/%s/">Zurück zur Übersicht</a></div>\n'
+               % (slug, esc(name), esc(full), slug)) + qnav + '<h1 class="aufg-h1">%s: %s</h1>\n' % (esc(name), esc(full))
         q2 = re.sub(r'<div class="btns back">.*?</script>\n<div class="quizpage">\s*<h1>.*?</h1>\n', lambda m: top + '<div class="quizpage" style="text-align:left;max-width:none">\n', q_, count=1, flags=re.S)
         if q2 == q_:
             q2 = q_.replace("<h1>", qnav + "<h1>", 1)
