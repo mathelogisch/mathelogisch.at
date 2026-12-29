@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de-AT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<script>(function(){try{var t=localStorage.getItem("theme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.setAttribute("data-theme","dark")}catch(e){}})();</script>
+<title>Funktionen-Golf: Game zu linearen Funktionen | MatheLOgisch</title>
+<meta name="description" content="Mathe-Game zu linearen Funktionen: Bestimme Steigung k und y-Achsenabschnitt d, damit der Ball ins Loch rollt. Zwei Niveaus, immer neue Bahnen, kostenlos.">
+
+<link rel="canonical" href="https://www.mathelogisch.at/themenbereiche/game-funktionen-golf/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="de_AT">
+<meta property="og:site_name" content="MatheLOgisch">
+<meta property="og:title" content="Funktionen-Golf: Game zu linearen Funktionen | MatheLOgisch">
+<meta property="og:description" content="Mathe-Game zu linearen Funktionen: Bestimme Steigung k und y-Achsenabschnitt d, damit der Ball ins Loch rollt. Zwei Niveaus, immer neue Bahnen, kostenlos.">
+<meta property="og:url" content="https://www.mathelogisch.at/themenbereiche/game-funktionen-golf/">
+<meta property="og:image" content="https://www.mathelogisch.at/images/og/game-funktionen-golf.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://www.mathelogisch.at/images/og/game-funktionen-golf.jpg">
+<link rel="icon" href="/favicon.ico" sizes="48x48">
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<link rel="preload" href="/fonts/DMSans.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="/style.css">
+<script src="/js/theme.js" defer></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": ["Game", "LearningResource"], "name": "Funktionen-Golf: Game zu linearen Funktionen", "url": "https://www.mathelogisch.at/themenbereiche/game-funktionen-golf/", "inLanguage": "de-AT", "isAccessibleForFree": true, "educationalLevel": "Oberstufe (AHS/BHS)", "learningResourceType": "Lernspiel", "about": {"@type": "Thing", "name": "Lineare Funktionen"}, "audience": {"@type": "EducationalAudience", "educationalRole": "student"}, "author": {"@type": "Person", "name": "MatheLOgisch", "url": "https://www.mathelogisch.at/", "sameAs": ["https://www.youtube.com/@MatheLOgisch", "https://www.instagram.com/mathelogisch.at"]}, "publisher": {"@type": "Person", "name": "MatheLOgisch", "url": "https://www.mathelogisch.at/", "sameAs": ["https://www.youtube.com/@MatheLOgisch", "https://www.instagram.com/mathelogisch.at"]}, "dateModified": "2026-12-29", "isPartOf": {"@type": "WebSite", "name": "MatheLOgisch", "url": "https://www.mathelogisch.at/"}}</script>
+</head>
+<body>
+<header class="site"><div class="bar">
+<details class="menu"><summary aria-label="Menü"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg></summary><nav aria-label="Hauptnavigation">
+<a href="/">Startseite</a>
+<a href="/themenbereiche/">Themenbereiche</a>
+<a class="sub" href="/themenbereiche/mathe-basics/">Mathe-Basics</a>
+<a class="sub" href="/themenbereiche/lineare-funktionen/">Lineare Funktionen</a>
+<a class="sub" href="/themenbereiche/lineare-gleichungssysteme/">Lineare Gleichungssysteme</a>
+<a class="sub" href="/themenbereiche/lineare-ungleichungen-und-optimierung/">Lineare Ungleichungen und Optimierung</a>
+<a class="sub" href="/themenbereiche/quadratische-funktionen/">Quadratische Funktionen</a>
+<a class="sub" href="/themenbereiche/trigonometrie/">Trigonometrie</a>
+<a class="sub" href="/themenbereiche/finanzmathematik/">Finanzmathematik</a>
+<a class="sub" href="/themenbereiche/beschreibende-statistik/">Beschreibende Statistik</a>
+<a class="sub" href="/themenbereiche/differentialrechnung/">Differentialrechnung</a>
+<a class="sub" href="/themenbereiche/bewegungsaufgaben/">Bewegungsaufgaben</a>
+<a class="sub" href="/themenbereiche/kosten-und-preistheorie/">Kosten- und Preistheorie</a>
+<a class="sub" href="/themenbereiche/wahrscheinlichkeitsrechnung/">Wahrscheinlichkeitsrechnung</a>
+</nav></details>
+<a class="name" href="/">mathelogisch.at</a>
+<button type="button" class="themebtn" id="themebtn" aria-label="Zwischen hellem und dunklem Design wechseln" title="Hell / Dunkel"><svg class="i-moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+</div></header>
+<main><div class="wrap">
+<div class="btns back"><a class="btn-o qback" href="/themenbereiche/lineare-funktionen/">Zurück zum Arbeitsblatt</a></div>
+<script>(function(){try{var r=document.referrer;if(!r)return;var u=new URL(r);if(u.host!==location.host||u.pathname.indexOf("/themenbereiche/")!==0||u.pathname===location.pathname||/^\/themenbereiche\/(quiz|game)-/.test(u.pathname))return;[].forEach.call(document.querySelectorAll("a.qback"),function(a){if(u.pathname!==a.getAttribute("href")){a.setAttribute("href",u.pathname);a.textContent="Zurück"}})}catch(e){}})();</script>
+<div class="quizpage">
+<!--QNAV-->
+<h1>Game: Funktionen-Golf</h1>
+<p>Lies Ball und Loch im Koordinatensystem ab, berechne k und d und schlag ab. Schaffst du ein Hole-in-one?</p>
+</div>
+<iframe id="gameframe" class="quizframe" style="max-width:none" src="/game/funktionen-golf.html" title="Game: Funktionen-Golf" scrolling="no" height="720"></iframe>
+<noscript><p class="quizpage"><a href="/game/funktionen-golf.html">Game in neuem Fenster öffnen</a></p></noscript>
+<script>
+(function(){
+var f=document.getElementById("gameframe");
+function fit(){try{var d=f.contentDocument;if(!d||!d.body)return;f.style.height=Math.ceil(d.body.getBoundingClientRect().height)+"px"}catch(e){}}
+f.addEventListener("load",function(){fit();try{new ResizeObserver(fit).observe(f.contentDocument.body)}catch(e){setInterval(fit,500)}});
+})();
+</script>
+<p class="quiznote">Hinweis: Dieses Game wurde mit Unterstützung von KI erstellt.</p>
+<div class="sharerow"><p>Dieses Game teilen</p><button type="button" class="sharebtn"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Teilen</span></button></div>
+<script>(function(){if(window.__sh)return;window.__sh=1;document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('.sharebtn');if(!b)return;var c=document.querySelector('link[rel=canonical]'),u=c?c.href:location.href,t=document.title;function done(){var s=b.querySelector('span');var o=s.textContent;s.textContent='Link kopiert';setTimeout(function(){s.textContent=o},2200)}function copy(){if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(done,function(){prompt('Link kopieren:',u)})}else{prompt('Link kopieren:',u)}}if(navigator.share){navigator.share({title:t,text:'Das habe ich auf MatheLOgisch gefunden:',url:u}).catch(function(e){if(e&&e.name!=='AbortError')copy()})}else copy()})})();</script>
+</div></main>
+<footer><div class="wrap">
+<div>© 2026 MatheLOgisch <a href="https://www.instagram.com/mathelogisch.at" rel="noopener">Instagram</a><a href="/impressum/">Impressum</a><a href="/datenschutz/">Datenschutz</a></div>
+</div></footer>
+<script>(function(){var d=document.documentElement,pl=document.querySelector('.pdf-pill b'),pg=[].slice.call(document.querySelectorAll('.pdf-page'));function f(){d.classList.toggle('scrolled',(window.pageYOffset||0)>8);if(pl&&pg.length){var y=window.innerHeight*.45,i=0;pg.forEach(function(p,k){if(p.getBoundingClientRect().top<=y)i=k});pl.textContent=i+1}}f();window.addEventListener('scroll',f,{passive:true});})();</script>
+</body>
+</html>

@@ -12,5 +12,13 @@
   "bewegungsaufgaben": "Bewegungsaufgaben",
   "kosten-und-preistheorie": "Kosten- und Preistheorie",
   "wahrscheinlichkeitsrechnung": "Wahrscheinlichkeitsrechnung"
+ },
+ "games": {
+  "lineare-funktionen": [
+   {
+    "path": "/themenbereiche/game-funktionen-golf/",
+    "after": 4
+   }
+  ]
  }
 }

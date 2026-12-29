@@ -21,6 +21,7 @@ cfgdir = os.path.join(root, ".github", "aufgaben")
 cfg = json.load(open(os.path.join(cfgdir, "config.json"), encoding="utf-8"))
 tpl = open(os.path.join(cfgdir, "aufgabe-template.html"), encoding="utf-8").read()
 TSLUGS = list(cfg["topics"])
+EXTRA = ("quiz", "game")      # Elemente mit eigener, fertiger Seite; erkannt am Link /themenbereiche/quiz-… bzw. /themenbereiche/game-… im PDF
 
 
 def maxw(px):
@@ -65,13 +66,13 @@ def parse(path):
             quiztops, qboxes, qrawtops = [], [], []
             for a in annots:
                 u = a.get("uri") or ""
-                if re.search(r"/themenbereiche/quiz-[a-z-]+", u):
+                if re.search(r"/themenbereiche/(?:quiz|game)-[a-z-]+", u):
                     qt = float(a["top"])
                     for l in lines:        # Überschrift „Quiz: …“ über dem Kasten gehört zum Quiz
                         if re.match(r"^Quiz\s*:", nfkc(l["text"]).strip()) and qt - 40 <= l["top"] <= qt + 5:
                             qt = min(qt, float(l["top"]) - 2)
                     quiztops.append(qt)
-                    m = re.search(r"(/themenbereiche/quiz-[a-z-]+)/?(?![a-z-])", u)
+                    m = re.search(r"(/themenbereiche/(?:quiz|game)-[a-z-]+)/?(?![a-z-])", u)
                     if m:
                         qnorm = m.group(1) + "/"
                     if m and qnorm not in quiz:
@@ -244,10 +245,19 @@ def build_topic(slug, name):
     with tempfile.TemporaryDirectory() as tmp:
         pw = render_pages(ws, tmp, "w")
         pl = render_pages(ls, tmp, "l") if isol else {}
-        nq = sum(1 for x in iw if "quizpath" in x)
+        # Games aus der config.json ergänzen, falls das PDF (noch) keinen Game-Link enthält
+        for gm in cfg.get("games", {}).get(slug, []):
+            if any(x.get("quizpath") == gm["path"] for x in iw):
+                continue
+            pos = [i for i, x in enumerate(iw) if x.get("n") == gm.get("after")]
+            iw.insert(pos[-1] + 1 if pos else len(iw), {"quizpath": gm["path"]})
+        isgame = lambda x: "/game-" in x["quizpath"]
+        nq = sum(1 for x in iw if "quizpath" in x and not isgame(x))
+        ng = sum(1 for x in iw if "quizpath" in x and isgame(x))
         for t in iw:
             if "quizpath" in t:
-                done.append({"kind": "quiz", "label": "Quiz" if nq == 1 else quiz_label(t["quizpath"]), "sub": "", "key": t["quizpath"].strip("/").split("/")[-1],
+                gm = isgame(t)
+                done.append({"kind": "game" if gm else "quiz", "label": ("Game" if gm else "Quiz") if (ng if gm else nq) == 1 else quiz_label(t["quizpath"]), "sub": "", "key": t["quizpath"].strip("/").split("/")[-1],
                              "path": t["quizpath"], "n": None, "size": None, "lo": None, "video": None, "vtitle": None, "text": ""})
                 continue
             sub = t.get("sub") or ""
@@ -288,7 +298,7 @@ def build_topic(slug, name):
     last_aufg = max([i for i, x in enumerate(done) if x["kind"] == "aufgabe"], default=-1)
     qbtn = ""
     def href_of(o):
-        return o["path"] if o["kind"] == "quiz" else "/themenbereiche/%s/%s/" % (slug, o["key"])
+        return o["path"] if o["kind"] in EXTRA else "/themenbereiche/%s/%s/" % (slug, o["key"])
     def opt_label(o):
         if o["kind"] == "aufgabe":
             return o["label"]
@@ -300,7 +310,7 @@ def build_topic(slug, name):
                 % "".join('<option value="%s"%s>%s</option>' % (href_of(o), " selected" if o is cur else "", esc(opt_label(o))) for o in done))
     refw = max([x["size"][0] for x in done if x.get("size")] or [1200])
     for k, it in enumerate(done):
-        if it["kind"] == "quiz":
+        if it["kind"] in EXTRA:
             continue
         path = "/themenbereiche/%s/%s/" % (slug, it["key"])
         n, label = it["n"], it["label"]
@@ -366,7 +376,7 @@ def build_topic(slug, name):
     if os.path.exists(tp) and done:
         s_ = open(tp, encoding="utf-8").read()
         def chips(sel):
-            return "".join('<li><a%s href="%s" aria-label="%s">%s</a></li>' % (' class="qchip"' if it["kind"] == "quiz" else "", href_of(it), it["label"], (str(it["n"]) if it["kind"] == "aufgabe" else ("Video-Quiz (%s)" % it["sub"] if it.get("vq") and it["sub"] else it["label"]))) for it in sel)
+            return "".join('<li><a%s href="%s" aria-label="%s">%s</a></li>' % (' class="qchip"' if it["kind"] in EXTRA else "", href_of(it), it["label"], (str(it["n"]) if it["kind"] == "aufgabe" else ("Video-Quiz (%s)" % it["sub"] if it.get("vq") and it["sub"] else it["label"]))) for it in sel)
         block = '<section class="aufgliste"><h2>Einzeln durcharbeiten</h2><p>Alles in der Reihenfolge des Arbeitsblatts. Jeder Eintrag hat eine eigene Seite.</p><ul class="aufgrid">%s</ul>' % chips(done)
         block += '<p class="modeswitch"><button type="button" class="btn-o" data-mode="wahl">Andere Ansicht wählen</button></p></section>'
         block = block.replace('<section class="aufgliste">', '<section class="aufgliste" id="einzeln" hidden>', 1)
@@ -386,7 +396,7 @@ def build_topic(slug, name):
         s_ = s_.replace("<!--BLATT-->", "")
         open(tp, "w", encoding="utf-8").write(s_)
     for j, o in enumerate(done):
-        if o["kind"] != "quiz":
+        if o["kind"] not in EXTRA:
             continue
         qp = os.path.join(root, o["path"].strip("/"), "index.html")
         if not os.path.exists(qp):
@@ -410,25 +420,25 @@ def build_topic(slug, name):
         q_ = q_.replace('<div class="sharerow">', botnav + '<div class="sharerow">', 1)
         fb = re.search(r'<div class="fehler">.*?</div></div>\n', tpl, re.S)
         if fb and "class=\"fehler\"" not in q_:
-            fbh = fb.group(0).replace("@@MAILSUBJ@@", quote("Fehler im Quiz: %s, %s" % (name, full))).replace("@@WUNSCHSUBJ@@", quote("Wunsch für neue Aufgaben: " + name))
+            fbh = fb.group(0).replace("@@MAILSUBJ@@", quote("Fehler im %s: %s, %s" % ("Game" if o["kind"] == "game" else "Quiz", name, full))).replace("@@WUNSCHSUBJ@@", quote("Wunsch für neue Aufgaben: " + name))
             q_ = q_.replace("</div></main>", fbh + "</div></main>", 1)
         open(qp, "w", encoding="utf-8").write(q_)
     sp = os.path.join(root, "sitemap.xml")
     if os.path.exists(sp):
         s_ = open(sp, encoding="utf-8").read()
-        add = "".join("<url><loc>%s/themenbereiche/%s/%s/</loc><lastmod>%s</lastmod></url>\n" % (BASE, slug, it["key"], TODAY) for it in done if it["kind"] != "quiz")
+        add = "".join("<url><loc>%s/themenbereiche/%s/%s/</loc><lastmod>%s</lastmod></url>\n" % (BASE, slug, it["key"], TODAY) for it in done if it["kind"] not in EXTRA)
         open(sp, "w", encoding="utf-8").write(s_.replace("</urlset>", add + "</urlset>"))
     ip = os.path.join(root, "search-index.json")
     if os.path.exists(ip):
         idx = json.load(open(ip, encoding="utf-8"))
         for it in done:
-            if it["kind"] == "quiz":
+            if it["kind"] in EXTRA:
                 continue
             idx.append({"t": "%s: %s" % (name, it["label"]), "u": "/themenbereiche/%s/%s/" % (slug, it["key"]), "s": [], "i": 1,
                         "x": ("%s %s" % (it["sub"] or "", it["text"])).strip(), "p": []})
         json.dump(idx, open(ip, "w", encoding="utf-8"), ensure_ascii=False, separators=(",", ":"))
     for o_ in done:
-        if o_["kind"] == "quiz" or not o_.get("old") or o_["old"] == o_["key"]:
+        if o_["kind"] in EXTRA or not o_.get("old") or o_["old"] == o_["key"]:
             continue
         dd = os.path.join(root, "themenbereiche", slug, o_["old"])
         os.makedirs(dd, exist_ok=True)
@@ -437,7 +447,7 @@ def build_topic(slug, name):
             '<!doctype html><html lang="de"><head><meta charset="utf-8"><title>Weiterleitung | MatheLOgisch</title>'
             '<meta http-equiv="refresh" content="0;url=%s"><meta name="robots" content="noindex"><link rel="canonical" href="%s%s">'
             '<script>location.replace("%s")</script></head><body><p><a href="%s">Weiter zur Seite</a></p></body></html>\n' % (tgt, BASE, tgt, tgt, tgt))
-    print("%s: %d Seiten (%d Aufgaben, %d Info), Quiz: %s" % (slug, len(done), sum(1 for x in done if x["kind"] == "aufgabe"), k_info, ", ".join(quiz) or "-"))
+    print("%s: %d Seiten (%d Aufgaben, %d Info), Quiz/Game: %s" % (slug, len(done), sum(1 for x in done if x["kind"] == "aufgabe"), k_info, ", ".join(quiz) or "-"))
     return done
 
 
