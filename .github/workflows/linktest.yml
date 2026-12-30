@@ -1,0 +1,27 @@
+# Prüft alle YouTube-Links in den Arbeitsblättern (nach jeder PDF-Änderung und einmal pro Woche).
+# Bei Fehlern schlägt der Lauf fehl, GitHub schickt dann eine E-Mail. Die Veröffentlichung der Website ist davon unabhängig.
+name: Linktest Videos
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "arbeitsblaetter/**"
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linktest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install pdfplumber
+      - name: YouTube-Links prüfen
+        run: python3 .github/aufgaben/check_links.py .
