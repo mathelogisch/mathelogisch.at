@@ -11,13 +11,14 @@
 
 /* Wischgesten auf den Schritt-für-Schritt-Seiten: nach links = nächstes, nach rechts = vorheriges Element */
 (function(){
-  if(!document.querySelector("nav.aufg-nav.top"))return;
+  var NAV="nav.aufg-nav.top,nav.navrow[aria-label=Themen]";if(!document.querySelector(NAV))return;
   var x0=0,y0=0,t0=0,on=false,reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
   function vis(el){return !!(el.offsetWidth||el.offsetHeight||el.getClientRects().length)}
-  function cur(){var n=[].filter.call(document.querySelectorAll("nav.aufg-nav.top"),vis)[0];if(!n)return null;
+  function cur(){var n=[].filter.call(document.querySelectorAll(NAV),vis)[0];if(!n)return null;
     var m=n.closest("main")||document.querySelector("main");
     return {prev:n.querySelector('a.arr[aria-label^="Vorheriges"]'),next:n.querySelector('a.arr[aria-label^="Nächstes"]'),main:m}}
-  function blocked(el){return el&&el.closest&&el.closest("iframe,select,input,textarea,button,.zoomov")}
+  function hscroll(el){for(;el&&el!==document.body;el=el.parentElement){var o=getComputedStyle(el).overflowX;if((o==="auto"||o==="scroll")&&el.scrollWidth>el.clientWidth+2)return true}return false}
+  function blocked(el){return !el||!el.closest||el.closest("iframe,select,input,textarea,button,.zoomov,.pdf-pages,.pdfview")||hscroll(el)}
   try{var sd=sessionStorage.getItem("swipedir");sessionStorage.removeItem("swipedir");var c0=cur();
     if(sd&&!reduce&&c0&&c0.main){var m0=c0.main;m0.style.transform="translateX("+(-sd*36)+"px)";m0.style.opacity="0";
       requestAnimationFrame(function(){requestAnimationFrame(function(){m0.style.transition="transform .2s ease-out,opacity .2s ease-out";m0.style.transform="";m0.style.opacity=""})})}}catch(e){}
