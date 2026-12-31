@@ -19,6 +19,12 @@
     "path": "/themenbereiche/game-funktionen-golf/",
     "after": 4
    }
+  ],
+  "differentialrechnung": [
+   {
+    "path": "/themenbereiche/game-karottenregen/",
+    "after": 6
+   }
   ]
  }
 }
