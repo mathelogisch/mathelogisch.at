@@ -249,7 +249,7 @@ def build_topic(slug, name):
         for gm in cfg.get("games", {}).get(slug, []):
             if any(x.get("quizpath") == gm["path"] for x in iw):
                 continue
-            pos = [i for i, x in enumerate(iw) if x.get("n") == gm.get("after")]
+            pos = [i for i, x in enumerate(iw) if gm.get("after") is not None and gm["after"] in (x.get("n"), x.get("quizpath"))]
             iw.insert(pos[-1] + 1 if pos else len(iw), {"quizpath": gm["path"]})
         isgame = lambda x: "/game-" in x["quizpath"]
         nq = sum(1 for x in iw if "quizpath" in x and not isgame(x))

@@ -25,6 +25,12 @@
     "path": "/themenbereiche/game-karottenregen/",
     "after": 6
    }
+  ],
+  "mathe-basics": [
+   {
+    "path": "/themenbereiche/game-hasen-rennen/",
+    "after": "/themenbereiche/quiz-zu-prozentrechnung/"
+   }
   ]
  }
 }
