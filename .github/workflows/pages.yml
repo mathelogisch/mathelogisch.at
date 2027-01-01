@@ -24,11 +24,14 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0     # für das Änderungsdatum in der Sitemap
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - name: Aufgabenseiten aus den PDFs bauen
-        continue-on-error: true
+        id: build
+        continue-on-error: true   # die Website wird auch bei einem Fehler veröffentlicht, der Lauf wird danach aber rot gemeldet
         run: |
           sudo apt-get install -y poppler-utils > /dev/null
           pip install pdfplumber pillow
@@ -38,3 +41,8 @@ jobs:
           path: .
       - id: deployment
         uses: actions/deploy-pages@v4
+      - name: Fehler beim Bauen melden
+        if: steps.build.outcome == 'failure'
+        run: |
+          echo "::error title=Aufgabenseiten::Beim Bauen der Aufgabenseiten ist ein Fehler aufgetreten (siehe Schritt 'Aufgabenseiten aus den PDFs bauen'). Die Website wurde trotzdem veröffentlicht, es können einzelne Seiten fehlen."
+          exit 1

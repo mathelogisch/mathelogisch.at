@@ -44,6 +44,16 @@ def endbox(slug, name):
 TODAY = datetime.date.today().isoformat()
 
 
+def git_date(root, *paths, default=None):
+    """Datum (JJJJ-MM-TT) der letzten Git-Änderung der Dateien, sonst heute."""
+    try:
+        ex = [p for p in paths if os.path.exists(os.path.join(root, p))]
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--"] + ex, cwd=root, capture_output=True, text=True, timeout=30).stdout.strip() if ex else ""
+        return out or (TODAY if default is None else default)
+    except Exception:
+        return TODAY if default is None else default
+
+
 def nfkc(s):
     return unicodedata.normalize("NFKC", s)
 
@@ -316,15 +326,21 @@ def build_topic(slug, name):
         n, label = it["n"], it["label"]
         full = label + (" (%s)" % it["sub"] if it["sub"] else "")
         shown = label if it["kind"] == "info" else full
-        core = short(it["text"], 105)
         if it["kind"] == "aufgabe":
-            title = "%s: %s mit Video und Lösung" % (name, full)
+            titles = ["%s: %s mit Video und Lösung" % (name, full), "%s: %s – Video & Lösung" % (name, full), "%s: %s" % (name, full), "%s: %s" % (name, label)]
             tail = " Mit Erklärvideo und Kurzlösung."
         else:
-            title = "%s: %s mit Erklärvideo" % (name, full)
+            titles = ["%s: %s mit Erklärvideo" % (name, full), "%s: %s – Erklärvideo" % (name, full), "%s: %s" % (name, full), "%s: %s" % (name, label)]
             tail = " Mit Erklärvideo."
-        lead = it["vtitle"] if (it["kind"] == "info" and it["vtitle"]) else core
-        desc = "%s zu %s%s%s" % (label, name, (": " + (lead if lead.endswith("…") else lead.rstrip(".") + ".")) if lead else ".", tail)
+        titles.append("%s: %s" % (name, re.sub(r"\s*\(.*\)\s*$", "", label)))
+        title = next((t_ for t_ in titles if len(t_) <= 65), titles[-1])     # zu lange Titel kürzt Google ab
+        for n_core, tl in ((105, tail), (85, tail), (65, tail), (65, "")):
+            core = short(it["text"], n_core)
+            lead = it["vtitle"] if (it["kind"] == "info" and it["vtitle"]) else core
+            lead = short(lead, n_core + 20) if not lead.endswith("…") else lead
+            desc = "%s zu %s%s%s" % (label, name, (": " + (lead if lead.endswith("…") else lead.rstrip(".") + ".")) if lead else ".", tl)
+            if len(desc) <= 165:
+                break
         if it.get("vq"):
             desc = "Erklärvideo zum %s aus dem Arbeitsblatt %s von MatheLOgisch." % (label, name)
         alt = "%s, %s: %s" % (label, name, short(it["text"], 300))
@@ -426,7 +442,7 @@ def build_topic(slug, name):
     sp = os.path.join(root, "sitemap.xml")
     if os.path.exists(sp):
         s_ = open(sp, encoding="utf-8").read()
-        add = "".join("<url><loc>%s/themenbereiche/%s/%s/</loc><lastmod>%s</lastmod></url>\n" % (BASE, slug, it["key"], TODAY) for it in done if it["kind"] not in EXTRA)
+        add = "".join("<url><loc>%s/themenbereiche/%s/%s/</loc><lastmod>%s</lastmod></url>\n" % (BASE, slug, it["key"], git_date(root, "arbeitsblaetter/%s.pdf" % slug)) for it in done if it["kind"] not in EXTRA)
         open(sp, "w", encoding="utf-8").write(s_.replace("</urlset>", add + "</urlset>"))
     ip = os.path.join(root, "search-index.json")
     if os.path.exists(ip):
@@ -451,8 +467,33 @@ def build_topic(slug, name):
     return done
 
 
+def refresh_lastmod(root):
+    """Setzt bei den festen Sitemap-Einträgen das Datum der letzten Änderung (aus Git) ein."""
+    sp = os.path.join(root, "sitemap.xml")
+    if not os.path.exists(sp):
+        return
+    def fix(m):
+        path = m.group(1)[len(BASE):] if m.group(1).startswith(BASE) else m.group(1)
+        base = path.strip("/")
+        files = [(base + "/index.html") if base else "index.html", base + ".html"]
+        mm = re.match(r"themenbereiche/([^/]+)$", base)
+        if mm:
+            files.append("arbeitsblaetter/%s.pdf" % mm.group(1))
+        d = git_date(root, *files, default="")
+        return "<url><loc>%s</loc><lastmod>%s</lastmod></url>" % (m.group(1), d or m.group(2))
+    s_ = open(sp, encoding="utf-8").read()
+    open(sp, "w", encoding="utf-8").write(re.sub(r"<url><loc>([^<]+)</loc><lastmod>([^<]*)</lastmod></url>", fix, s_))
+
+
+failed = []
 for slug, name in cfg["topics"].items():
     try:
         build_topic(slug, name)
     except Exception as ex:
+        failed.append(slug)
         print("FEHLER bei", slug, ex, file=sys.stderr)
+if failed:
+    print("Fehler bei: %s" % ", ".join(failed), file=sys.stderr)
+    refresh_lastmod(root)
+    sys.exit(1)     # der Lauf wird auf GitHub rot und schickt eine E-Mail (die Website wird trotzdem veröffentlicht)
+refresh_lastmod(root)
