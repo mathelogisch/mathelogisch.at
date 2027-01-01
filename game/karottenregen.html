@@ -235,7 +235,7 @@ summary{cursor:pointer;color:var(--red);font-weight:600;padding:8px 0}
   <div class="topics" id="topics"></div>
   <button type="button" class="ton lang"></button>
   <details><summary>So wird gespielt</summary><ul class="rules">
-    <li>Oben steht eine Funktion. Roll unter die Karotte, auf der ihre Ableitung steht.</li>
+    <li>Oben steht eine Funktion. Rolle unter die Karotte, auf der ihre Ableitung steht.</li>
     <li>Bist du dir sicher, tippe noch einmal auf dieselbe Bahn. Dann fällt die Karotte sofort, und du bekommst Extrapunkte.</li>
     <li>Fängst du eine falsche Karotte, verlierst du eines deiner drei Herzen.</li>
     <li>Jede richtige Karotte landet im Wagen. Nach sechs kommst du ins nächste Level und bekommst ein verlorenes Herz zurück.</li>
@@ -320,7 +320,7 @@ var ARTEN={
  leicht:[["potenz","linear","faktor"],["potenz","konst","faktor","plus"],["faktor","plus","gerade","quad"],["plus","gerade","quad","kubisch","faktor"],["quad","kubisch","komma","plus","faktor"]],
  schwer:[["parabel","quad","faktor","gerade"],["kubik","parabel","kubisch","stellen"],["kubik","stellen","zweite","komma"],["steigung","zweite","kubik","parabel","kubisch"],["steigung","zweite","kubik","stellen","parabel","kubisch"]]};
 var letzte="";
-function aufgabe(c,lv,alt){var L=ARTEN[c][Math.min(lv,5)-1];for(;;){var k=pick(L),q=c==="schwer"&&GRAPH[k]?GRAPH[k]():(FORMEL[k]||GRAPH[k])(),w=[];if(alt===q.f+q.a||k===letzte&&Math.random()<.85||k==="konst"&&Math.random()<.6)continue;
+function aufgabe(c,lv,alt){var L=ARTEN[c][Math.min(lv,5)-1];for(;;){var k=pick(L),q=c==="schwer"&&GRAPH[k]?GRAPH[k]():(FORMEL[k]||GRAPH[k])(),w=[];if(alt.indexOf(q.f+q.frage)>=0||k===letzte&&Math.random()<.85||k==="konst"&&Math.random()<.6)continue;
   q.w.forEach(function(s){if(s!==q.a&&w.indexOf(s)<0&&w.length<2)w.push(s)});if(w.length<2)continue;q.o=shuf([q.a].concat(w));q.art=letzte=k;return q}}
 
 /* ---------- Töne: werden im Browser erzeugt, anfangs aus ---------- */
@@ -369,7 +369,7 @@ function menu(){g=null;wagen();gross("lehnt");zustand="";show("start");$("feld")
   $("f").innerHTML=tex("$f(x)=x^{3}$");$("frage").innerHTML=tex("$f'(x)={?}$");karotten(["$x^{2}$","$3x^{2}$","$3x^{3}$"]);lauf(1,true);anfang=.3;requestAnimationFrame(function(){setze(0)});
   $("topics").innerHTML=Object.keys(NIVEAU).map(function(c){var b=best(c),n=NIVEAU[c];return '<button class="topic" data-c="'+c+'"><i aria-hidden="true">'+[1,2].map(function(k){return '<u'+(k<=n.dots?' class="on"':'')+'></u>'}).join("")+'</i><b>'+n.name+'</b><span>'+n.sub+(b?"<br>Rekord: "+b+" Punkte":"")+'</span></button>'}).join("")}
 function start(c){g={c:c,pt:0,lv:1,imLv:0,herz:3,serie:0,max:0,ok:0,log:[]};gross("");show("play");$("zuletzt").innerHTML="";lauf(1,true);$("sag").innerHTML="Tippe auf eine Bahn. Bist du dir sicher? Dann tippe noch einmal darauf.";tafel();neu();$("wrap").scrollIntoView({block:"start"});letzt=performance.now()}
-function neu(){q=aufgabe(g.c,g.lv,q?q.f+q.a:"");fall=0;tauch=false;zustand="fall";$("f").innerHTML=tex(q.f);$("frage").innerHTML=tex(q.frage);$("feld").classList.toggle("gold",g.serie>=5);karotten(q.o);
+function neu(){q=aufgabe(g.c,g.lv,g.log.slice(-15).map(function(z){return z.q.f+z.q.frage}));fall=0;tauch=false;zustand="fall";if($("hin"))$("sag").textContent="Weiter geht es!";$("f").innerHTML=tex(q.f);$("frage").innerHTML=tex(q.frage);$("feld").classList.toggle("gold",g.serie>=5);karotten(q.o);
   pose(g.log.length?"wartet":"winkt");wagen();anfang=$("schild").offsetHeight/$("feld").clientHeight;setze(0)}
 function dauer(){return Math.max(N().tmin,N().t0*Math.pow(.9,g.lv-1))}
 function gefangen(){var ok=q.o[bahn]===q.a,gold=g.serie>=5,K=$("kars").children;zustand="nach";g.log.push({q:q,ok:ok});
@@ -379,7 +379,7 @@ function gefangen(){var ok=q.o[bahn]===q.a,gold=g.serie>=5,K=$("kars").children;
     if(g.imLv>=PROLEVEL){g.imLv=0;g.lv++;var h=g.herz<3;if(h)g.herz++;pop("Level "+g.lv+"!");ton("level");$("sag").innerHTML+=" Es wird schneller."+(h?" Du bekommst ein Herz zurück.":"");warten=1.1}
     else{pop("+"+p);ton(gold?"gold":"fang");warten=.55;setTimeout(wagen,280)}}
   else{g.herz--;g.serie=0;pose(g.herz&&g.herz%2===0?"schreck":"wut");$("feld").classList.remove("gold");K[bahn].classList.add("nein");K[q.o.indexOf(q.a)].classList.add("ja");if(tauch&&tauch<.3){tauch=.3;setze(1)}ton("falsch");pop(g.herz?"Falsch!":"Aus!");
-    $("sag").innerHTML="<b class='n'>Leider falsch.</b> "+tex(q.r)+(g.herz?" <span style='color:var(--muted)'>Tippe, um weiterzuspielen.</span>":"");warten=g.herz?6:3}
+    $("sag").innerHTML="<b class='n'>Leider falsch.</b> "+tex(q.r)+(g.herz?" <span id='hin' style='color:var(--muted)'>Tippe, um weiterzuspielen.</span>":"");warten=g.herz?6:3}
   tafel();$("zuletzt").innerHTML=g.log.slice(-4).reverse().map(zeile).join("")}
 function pop(s){var e=$("pop");e.textContent=s;e.classList.remove("go");void e.offsetWidth;e.classList.add("go")}
 function takt(t){requestAnimationFrame(takt);var dt=Math.min(.05,(t-letzt)/1000);letzt=t;if(!g||$("play").hidden)return;

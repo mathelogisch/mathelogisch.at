@@ -104,7 +104,7 @@ summary{cursor:pointer;color:var(--red);font-weight:600;padding:8px 0}
 #tip::after{content:"";width:8px;height:8px;margin:-4px 0 0 10px;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s}
 #tip[aria-expanded=true]::after{transform:rotate(225deg);margin-top:4px}
 #tipbox{margin:10px 0 0}
-#shoot{flex:1;justify-content:center;font-size:1.1rem}
+#shoot{flex:1 0 auto;min-width:9.5em;justify-content:center;font-size:1.1rem}
 .check{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer;font-size:.95rem;margin-top:4px}
 .check input{width:22px;height:22px;accent-color:var(--accent);flex:none;margin:0}
 .fb{position:relative;min-height:66px;margin:0 0 12px;padding:10px 12px 10px 70px;border:1px solid var(--bad);border-radius:8px;overflow-wrap:anywhere}
@@ -261,10 +261,11 @@ function tipp(h){var a=h.ball,b=h.loch,v=h.v||V0,q=m("k=\\frac{"+n(b[1])+"-"+br(
 
 /* ---------- Schlag berechnen ---------- */
 /* Ergebnis: Punkte der Bahn und wie der Schlag endet */
-function shot(h,p){var f=TYPE[h.t].f(p),A=h.ball,B=h.loch,v=h.v||V0,eps=.05*v[3],pts=[],N=600;
-  if(Math.abs(f(A[0])-A[1])>eps)return{end:"miss",y:f(A[0]),pts:[]};
+function shot(h,p){var f=TYPE[h.t].f(p),A=h.ball,B=h.loch,v=h.v||V0,pts=[],N=600,
+  eps=function(x){return Math.max(.05*v[3],.0051*(Math.abs(x)+1))};   /* k und d auf zwei Kommastellen gerundet muss immer reichen */
+  if(Math.abs(f(A[0])-A[1])>eps(A[0]))return{end:"miss",y:f(A[0]),pts:[]};
   for(var i=0;i<=N;i++){var x=A[0]+(B[0]-A[0])*i/N,y=f(x);pts.push([x,y]);if(Math.abs(y/v[3]+v[1])>5.5)return{end:"aus",pts:pts}}
-  var y1=f(B[0]);return Math.abs(y1-B[1])>eps?{end:"vorbei",y:y1,pts:pts}:{end:"loch",pts:pts}}
+  var y1=f(B[0]);return Math.abs(y1-B[1])>eps(B[0])?{end:"vorbei",y:y1,pts:pts}:{end:"loch",pts:pts}}
 
 /* ---------- Zeichnen ---------- */
 var V=V0;
@@ -275,9 +276,9 @@ function draw(h){V=h.v||V0;var s="",i,ax=V[0]*U,ay=-V[1]*U;
   for(i=-6;i<6;i+=2)s+='<rect x="'+i*U+'" y="-154" width="'+U+'" height="308" fill="var(--g2)"/>';
   s+='<g stroke="#fff" stroke-opacity=".25">';for(i=-6;i<=6;i++)s+='<path d="M'+i*U+' -154V154"/>';for(i=-5;i<=5;i++)s+='<path d="M-182 '+i*U+'H182"/>';s+='</g>';
   s+='<path d="M-182 '+ay+'H178M'+ax+' 154V-150M171 '+(ay-6)+'L179 '+ay+'L171 '+(ay+6)+'M'+(ax-6)+' -143L'+ax+' -151L'+(ax+6)+' -143" fill="none" stroke="#fff" stroke-width="2"/><g text-anchor="middle">';
-  for(i=-6;i<=5;i++)if(i!==V[0]&&(i-V[0])%V[4]===0)s+='<text x="'+i*U+'" y="'+(ay+17)+'">'+lab((i-V[0])*V[2])+'</text>';
+  for(i=-6;i<=5;i++)if(i!==V[0]&&(i-V[0])%V[4]===0){var w=lab((i-V[0])*V[2]);s+='<text x="'+Math.max(i*U,-178+w.length*4.5)+'" y="'+(ay+17)+'">'+w+'</text>'}
   s+='</g><g text-anchor="end">';
-  for(i=-5;i<=5;i++)if(i!==V[1]&&(i-V[1])%V[4]===0)s+='<text x="'+(ax-6)+'" y="'+(-i*U+5)+'">'+lab((i-V[1])*V[3])+'</text>';
+  for(i=-5;i<=5;i++)if(i!==V[1]&&(i-V[1])%V[4]===0){var z=lab((i-V[1])*V[3]);s+='<text x="'+(ax-6)+'" y="'+(-i*U+5)+'">'+z+'</text>'}
   if(V[4]>1)s+='<text x="'+(ax-6)+'" y="'+(ay+17)+'">0</text>';
   s+='</g><text x="168" y="'+(ay-10)+'">x</text><text x="'+(ax+10)+'" y="-141">y</text><g id="ghosts" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2" stroke-dasharray="5 6"></g><path id="live" fill="none" stroke="#fff" stroke-width="2.500" stroke-dasharray="2 5"/><path id="trace" fill="none" stroke="#ffe14d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
   s+='<g transform="translate('+X(h.loch[0])+' '+Y(h.loch[1])+')"><circle r="8.500" fill="#0b1a10" stroke="#fff" stroke-width="1.500"/></g>';
