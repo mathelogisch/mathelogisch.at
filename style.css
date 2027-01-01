@@ -278,6 +278,9 @@ details.loes[open]>summary{margin-bottom:4px}
 .tile{position:relative;display:block;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card);box-shadow:0 2px 8px rgba(0,0,0,.08);cursor:pointer;transition:box-shadow .2s,transform .2s;-webkit-tap-highlight-color:transparent}
 .tile:hover{box-shadow:0 5px 16px rgba(0,0,0,.16);transform:translateY(-2px);text-decoration:none}
 .tile img{display:block;width:100%;height:auto}
+.tile img.t-dark{display:none}
+:root[data-theme=dark] .tile img.t-light{display:none}
+:root[data-theme=dark] .tile img.t-dark{display:block}
 #infotoggle:focus-visible ~ .tiles label.tile,.tile:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .info-panel{display:none;background:var(--soft);border-radius:14px;padding:2px 20px 18px;margin:12px 0 0}
 #infotoggle:checked ~ .info-panel{display:block;animation:reveal .3s ease}
