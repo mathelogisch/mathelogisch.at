@@ -95,7 +95,9 @@
   .m.wrap .katex .base { display: inline; }
   h2 { font-weight: 500; margin: 0 0 4px; }
   .score { font-size: 2.4rem; font-weight: 500; color: var(--accent-dark); margin: 0 0 8px; }
-  table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: .92rem; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; margin-top: 12px; font-size: .92rem; }
+  th:first-child { width: 2.6rem; } th:last-child { width: 2.4rem; }
+  td { overflow-wrap: anywhere; }
   th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
   th { color: var(--muted); font-weight: 500; }
   .tag { font-weight: 700; }
@@ -273,7 +275,7 @@
     tq("Welche der Zahlen liegt im Intervall $]{-2};3]$?",
       ["$-2$", "$3$", "$3{,}5$", "$-2{,}5$"], 1,
       "Zahl in $]{-2};3]$", "$3$",
-      "Die Zahl $3$ gehört weil die Klammer nach innen zeigt, zum Intervall. $-2$ ist ausgeschlossen, weil die Klammer nach außen zeigt, $3{,}5$ und $-2{,}5$ liegen außerhalb des Intervalls."),
+      "Die Zahl $3$ gehört, weil die Klammer nach innen zeigt, zum Intervall. $-2$ ist ausgeschlossen, weil die Klammer nach außen zeigt, $3{,}5$ und $-2{,}5$ liegen außerhalb des Intervalls."),
     tq("Welche der Zahlen liegt nicht im Intervall $[1;5[$?",
       ["$1$", "$3$", "$5$", "$4{,}9$"], 2,
       "Zahl nicht in $[1;5[$", "$5$",
@@ -536,6 +538,7 @@
     fb.appendChild(h);
     if (q.nl || q.graphOpts) { fb.appendChild(p1); fb.appendChild(fn); }
     fb.appendChild(p2);
+    fitMath(p2);
     var nb = $("nextBtn");
     nb.textContent = (current === QUESTIONS.length - 1) ? "Ergebnis anzeigen" : "Weiter";
     nb.className = "btn";
@@ -566,6 +569,7 @@
       td3.appendChild(s); tr.appendChild(td3);
       tb.appendChild(tr);
     });
+    Array.prototype.forEach.call(tb.querySelectorAll("td"), fitMath);
     window.scrollTo(0, 0);
   }
 
